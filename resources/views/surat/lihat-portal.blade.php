@@ -1,0 +1,154 @@
+@extends('layouts.persuratan')
+
+@section('title', 'Baca Surat - ' . $surat->perihal)
+@section('page-heading', 'Baca Surat Masuk')
+@section('page-subheading', 'Naskah surat resmi yang telah diverifikasi dan dikirimkan kepada Anda')
+
+@section('content')
+    @php
+        $tanggalSurat = \Carbon\Carbon::parse($surat->tanggal_diproses ?? $surat->created_at)->locale('id');
+        $pengirim = $surat->pengirim;
+
+        $perihalLower = strtolower($surat->perihal);
+        if (str_contains($perihalLower, 'undangan')) $kodeKlasifikasi = 'UND';
+        elseif (str_contains($perihalLower, 'laporan')) $kodeKlasifikasi = 'LAP';
+        elseif (str_contains($perihalLower, 'peminjaman')) $kodeKlasifikasi = 'PMJ';
+        elseif (str_contains($perihalLower, 'permohonan') || str_contains($perihalLower, 'izin')) $kodeKlasifikasi = 'PRM';
+        elseif (str_contains($perihalLower, 'pemberitahuan') || str_contains($perihalLower, 'edaran')) $kodeKlasifikasi = 'EDR';
+        else $kodeKlasifikasi = 'KM';
+
+        $nomorUrut = \App\Models\SuratKeluar::where('status_persetujuan', 'disetujui')
+            ->whereYear('created_at', $tanggalSurat->format('Y'))
+            ->where('id', '<=', $surat->id)
+            ->count();
+
+        $nomorSurat = str_pad($nomorUrut, 3, '0', STR_PAD_LEFT) . '/PSDKU.PMK-Adm/' . $kodeKlasifikasi . '/' . $tanggalSurat->format('Y');
+    @endphp
+
+    <style>
+        .kertas-surat-sistem {
+            background: #ffffff;
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 46px 54px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            color: #000000;
+        }
+        @media (max-width: 768px) {
+            .kertas-surat-sistem { padding: 24px 18px; }
+        }
+        .kop-surat {
+            border-bottom: 3px double #000;
+            padding-bottom: 12px;
+            margin-bottom: 22px;
+        }
+        .isi-naskah p { margin-bottom: 10px; text-align: justify; }
+        .isi-naskah ol, .isi-naskah ul { list-style-type: none; padding-left: 28px; margin-bottom: 10px; }
+        .isi-naskah .ql-indent-1 { padding-left: 28px; margin-bottom: 4px; }
+    </style>
+
+    <div class="container-fluid pb-4">
+        {{-- Toolbar Navigasi Atas --}}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mx-auto mb-3" style="max-width: 820px;">
+            <a href="{{ route('surat-masuk.index') }}" class="btn btn-outline-secondary btn-sm px-3 fw-medium">
+                <i class="bi bi-arrow-left me-1"></i> Kembali ke Surat Masuk
+            </a>
+
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5" style="font-size: 0.78rem;">
+                <i class="bi bi-check-circle-fill me-1"></i> Terverifikasi &amp; Tercatat Dibaca
+            </span>
+        </div>
+
+        {{-- Lembar Kertas Surat Resmi --}}
+        <div class="kertas-surat-sistem">
+            <div class="kop-surat d-flex align-items-center gap-3">
+                <img src="{{ asset('images/Logo-polinema.png') }}" alt="Logo Polinema" style="width: 85px; height: auto;">
+                <div class="text-center flex-grow-1">
+                    <div style="font-size: 11pt; text-transform: uppercase; line-height: 1.2;">
+                        KEMENTERIAN PENDIDIKAN TINGGI, SAINS,<br>DAN TEKNOLOGI
+                    </div>
+                    <div style="font-size: 13pt; font-weight: bold; text-transform: uppercase; line-height: 1.25;">
+                        POLITEKNIK NEGERI MALANG
+                    </div>
+                    <div style="font-size: 11.5pt; font-weight: bold; text-transform: uppercase; line-height: 1.2;">
+                        PROGRAM STUDI DILUAR KAMPUS UTAMA<br>KABUPATEN PAMEKASAN
+                    </div>
+                    <div style="font-size: 9pt; margin-top: 2px; line-height: 1.2;">
+                        Jalan Stadion IX Nomor 3 Lawangan Daya, Pademawu, Pamekasan 69323<br>
+                        Laman pamekasan.polinema.ac.id
+                    </div>
+                </div>
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px;">
+                <tr>
+                    <td style="width: 14%;">Nomor</td>
+                    <td style="width: 2%;">:</td>
+                    <td style="width: 50%;">{{ $nomorSurat }}</td>
+                    <td style="width: 34%; text-align: right;">Pamekasan, {{ $tanggalSurat->translatedFormat('d F Y') }}</td>
+                </tr>
+                <tr>
+                    <td>Lampiran</td>
+                    <td>:</td>
+                    <td colspan="2">{{ $surat->lampiran->count() > 0 ? $surat->lampiran->count() . ' berkas' : '-' }}</td>
+                </tr>
+                <tr>
+                    <td>Hal</td>
+                    <td>:</td>
+                    <td colspan="2"><strong>{{ $surat->perihal }}</strong></td>
+                </tr>
+            </table>
+
+            <div style="margin-bottom: 18px;">
+                Yth.<br>
+                @foreach ($surat->kepada as $item)
+                    <strong>{{ $item->penerima->name ?? '-' }}</strong><br>
+                @endforeach
+                di Tempat
+            </div>
+
+            <div class="isi-naskah">
+                {!! $surat->isi_surat !!}
+            </div>
+
+            <div class="d-flex justify-content-end mt-4 pt-2">
+                <div style="min-width: 220px; text-align: left;">
+                    Hormat kami,<br>
+                    Pengirim Surat,
+                    <div style="height: 68px;"></div>
+                    <strong><u>{{ $pengirim->name ?? '-' }}</u></strong><br>
+                    @if (optional($pengirim->mahasiswa)->nim)
+                        NIM. {{ $pengirim->mahasiswa->nim }}
+                    @elseif (optional($pengirim->pegawai)->nip)
+                        NIP. {{ $pengirim->pegawai->nip }}
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        {{-- Lampiran Dokumen --}}
+        @if ($surat->lampiran->isNotEmpty())
+            <div class="card border-0 shadow-sm mt-3 mx-auto" style="max-width: 820px; border-radius: 10px;">
+                <div class="card-body p-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <span class="fw-semibold text-dark small">
+                        <i class="bi bi-paperclip text-primary me-1"></i> Berkas Lampiran ({{ $surat->lampiran->count() }}):
+                    </span>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach ($surat->lampiran as $file)
+                            <a href="{{ asset('storage/' . $file->lampiran) }}" target="_blank"
+                                class="btn btn-light border btn-sm fw-medium">
+                                <i class="bi bi-file-earmark-arrow-down text-primary me-1"></i>
+                                {{ basename($file->lampiran) }}
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        @endif
+    </div>
+@endsection
