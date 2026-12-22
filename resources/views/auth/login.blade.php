@@ -49,8 +49,7 @@
                 linear-gradient(155deg,
                     rgba(11, 37, 89, 0.88) 0%,
                     rgba(29, 78, 216, 0.72) 55%,
-                    rgba(15, 23, 42, 0.78) 100%),
-                url("{{ asset('images/polinema.jpeg') }}") center center / cover no-repeat;
+                    rgba(15, 23, 42, 0.78) 100%);
             position: relative;
         }
 
@@ -468,7 +467,7 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('login') }}">
+                <form method="POST" action="{{ url('/login') }}">
                     @csrf
 
                     <!-- Email Address -->
@@ -496,11 +495,6 @@
                     <div class="form-group">
                         <div class="label-row">
                             <label for="password" class="form-label">Password</label>
-                            @if (Route::has('password.request'))
-                                <a href="{{ route('password.request') }}" class="forgot-link">
-                                    Lupa password?
-                                </a>
-                            @endif
                         </div>
 
                         <div class="input-wrapper">
@@ -553,13 +547,7 @@
                         </svg>
                     </button>
 
-                    <!-- Link Register -->
-                    @if (Route::has('register'))
-                        <div class="register-footer">
-                            Belum punya akun?
-                            <a href="{{ route('register') }}">Daftar sekarang</a>
-                        </div>
-                    @endif
+                    <!-- Pendaftaran dinonaktifkan karena rute register belum tersedia -->
                 </form>
 
             </div>

@@ -54,11 +54,25 @@ Route::get('/dashboard', function () {
             ->count();
     }
 
+    // Hitung jumlah surat keluar per bulan (Jan-Des) di tahun berjalan
+    $suratPerBulanRaw = DB::table('surat_keluar')
+        ->select(DB::raw('MONTH(created_at) as bulan'), DB::raw('COUNT(*) as total'))
+        ->whereYear('created_at', date('Y'))
+        ->groupBy(DB::raw('MONTH(created_at)'))
+        ->pluck('total', 'bulan')
+        ->toArray();
+
+    $dataBulanan = [];
+    for ($i = 1; $i <= 12; $i++) {
+        $dataBulanan[] = $suratPerBulanRaw[$i] ?? 0;
+    }
+
     return view('halaman.dashboard', compact(
         'jumlahMahasiswa',
         'jumlahSuratKeluar',
         'jumlahSuratMasuk',
-        'jumlahArsip'
+        'jumlahArsip',
+        'dataBulanan'
     ));
 
 })->middleware(['auth', 'verified'])->name('dashboard');

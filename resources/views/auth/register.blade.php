@@ -49,8 +49,7 @@
                 linear-gradient(155deg,
                     rgba(11, 37, 89, 0.88) 0%,
                     rgba(29, 78, 216, 0.72) 55%,
-                    rgba(15, 23, 42, 0.78) 100%),
-                url("{{ asset('images/polinema.jpeg') }}") center center / cover no-repeat;
+                    rgba(15, 23, 42, 0.78) 100%) center center / cover no-repeat;
             position: relative;
         }
 
@@ -416,7 +415,7 @@
                     </p>
                 </div>
 
-                <form method="POST" action="{{ route('register') }}">
+                <form method="POST" action="{{ url('/register') }}">
                     @csrf
 
                     <!-- Nama Lengkap -->
@@ -539,7 +538,7 @@
                     <!-- Link Login -->
                     <div class="register-footer">
                         Sudah punya akun?
-                        <a href="{{ route('login') }}">Masuk di sini</a>
+                        <a href="/login">Masuk di sini</a>
                     </div>
                 </form>
 

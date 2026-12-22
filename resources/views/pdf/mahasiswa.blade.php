@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Data Mahasiswa - PSDKU Pamekasan</title>
+    <title>Laporan Data Mahasiswa - SIMANTAP PSDKU Pamekasan</title>
     <style>
         @page {
             margin: 1.5cm 1.5cm 1.8cm 1.5cm;
@@ -120,13 +120,13 @@
             page-break-inside: avoid;
         }
         .ttd-box {
-            width: 240px;
+            width: 280px;
             float: right;
             text-align: left;
             font-size: 9.5pt;
         }
-        .ttd-space {
-            height: 60px;
+        .ttd-line {
+            white-space: nowrap;
         }
 
         /* Footer Halaman */
@@ -148,7 +148,6 @@
     <table class="kop-table">
         <tr>
             <td class="kop-logo">
-                {{-- Ganti path logo sesuai file logo kampus di folder public/images/ --}}
                 @if(file_exists(public_path('images/logo-polinema.png')))
                     <img src="{{ public_path('images/logo-polinema.png') }}" width="64" alt="Logo">
                 @endif
@@ -165,7 +164,7 @@
     {{-- 2. JUDUL DOKUMEN --}}
     <div class="judul-laporan">
         <h3>Laporan Data Mahasiswa Aktif</h3>
-        <p>Sistem Informasi Persuratan & Administrasi Akademik</p>
+        <p>SIMANTAP - Sistem Informasi Manajemen Administrasi dan Tata Persuratan</p>
     </div>
 
     {{-- 3. METADATA CETAK --}}
@@ -181,10 +180,10 @@
         <thead>
             <tr>
                 <th class="text-center" style="width: 28px;">No</th>
-                <th class="text-center" style="width: 42px;">Foto</th>
+                {{-- <th class="text-center" style="width: 42px;">Foto</th> --}}
                 <th style="width: 95px;">NIM</th>
                 <th>Nama Lengkap</th>
-                <th style="width: 135px;">Tempat, Tgl Lahir</th>
+                <th style="width: 175px;">Tempat, Tgl Lahir</th>
                 <th class="text-center" style="width: 35px;">L/P</th>
                 <th style="width: 95px;">No. Telepon</th>
                 <th>Alamat</th>
@@ -194,16 +193,16 @@
             @forelse ($mhs as $data)
                 <tr>
                     <td class="text-center">{{ $loop->iteration }}</td>
-                    <td class="text-center">
+                    {{-- <td class="text-center">
                         @if ($data->foto && file_exists(public_path('storage/' . $data->foto)))
                             <img src="{{ public_path('storage/' . $data->foto) }}" class="foto-mhs">
                         @else
                             <span style="color: #94a3b8; font-size: 7.5pt;">-</span>
                         @endif
-                    </td>
+                    </td> --}}
                     <td class="fw-bold">{{ $data->nim }}</td>
                     <td class="fw-bold">{{ $data->nama ?? '-' }}</td>
-                    <td>
+                    <td style="white-space: nowrap;">
                         {{ $data->tempat_lahir ?? '-' }},
                         {{ $data->tgl_lahir ? \Carbon\Carbon::parse($data->tgl_lahir)->format('d/m/Y') : '-' }}
                     </td>
@@ -213,27 +212,30 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" class="text-center" style="padding: 16px;">Belum ada data mahasiswa terdaftar.</td>
+                    <td colspan="7" class="text-center" style="padding: 16px;">Belum ada data mahasiswa terdaftar.</td>
                 </tr>
             @endforelse
         </tbody>
-    </table>
+    </table>    
 
-    {{-- 5. BLOK PENGESAHAN / TANDA TANGAN --}}
-    <div class="ttd-wrapper">
-        <div class="ttd-box">
-            <div>Pamekasan, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</div>
-            <div>Mengetahui,</div>
-            <div class="fw-bold">Koordinator Program Studi,</div>
-            <div class="ttd-space"></div>
-            <div class="fw-bold" style="text-decoration: underline;">( ................................................. )</div>
-            <div>NIP. .......................................</div>
-        </div>
-    </div>
+  {{-- 5. BLOK PENGESAHAN / TANDA TANGAN --}}
+    <table style="width: 100%; margin-top: 65px; page-break-inside: avoid;">
+        <tr>
+            <td style="width: 90%;"></td>
+            <td style="width: 32%; font-size: 9.5pt; line-height: 1.5; vertical-align: top;">
+                Pamekasan, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}<br>
+                Mengetahui,<br>
+                <strong>Koordinator Program Studi,</strong>
+                <br><br><br><br>
+                <strong style="text-decoration: underline;">( ........................................ )</strong><br>
+                NIP. ...................................
+            </td>
+        </tr>
+    </table>
 
     {{-- 6. FOOTER DOKUMEN --}}
     <div class="footer">
-        Dicetak otomatis melalui Sistem Informasi Persuratan Polinema PSDKU Pamekasan • {{ auth()->user()->name ?? 'Administrator' }}
+        Dicetak otomatis melalui SIMANTAP Polinema PSDKU Pamekasan • {{ auth()->user()->name ?? 'Administrator' }}
     </div>
 
 </body>

@@ -285,14 +285,14 @@
     <!-- 3. AREA ANALITIK & AKSI CEPAT -->
     <div class="row g-3">
 
-        {{-- Kolom Kiri: Grafik Ringkasan Persuratan (Untuk Admin/Pegawai) atau Panduan Pengajuan (Untuk Mahasiswa) --}}
+        {{-- Kolom Kiri: Grafik Tren Persuratan Per Bulan (Untuk Admin/Pegawai) atau Panduan Pengajuan (Untuk Mahasiswa) --}}
         <div class="col-lg-7">
             @if (!$isMahasiswa)
                 <div class="modern-panel h-100">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div>
                             <h5 class="fw-bold mb-1">Statistik Administrasi Persuratan</h5>
-                            <p class="text-muted small mb-0">Perbandingan volume surat masuk, surat keluar, dan arsip digital</p>
+                            <p class="text-muted small mb-0">Tren pengajuan surat per bulan pada tahun {{ date('Y') }}</p>
                         </div>
                         <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">
                             Tahun {{ date('Y') }}
@@ -345,14 +345,14 @@
                     <p class="text-muted small mb-4">Pintasan menu utama sesuai hak akses Anda</p>
 
                     <div class="d-flex flex-column gap-2">
-                        @if (Route::has('surat-keluar.index'))
-                            <a href="{{ route('surat-keluar.index') }}" class="quick-action-btn">
+                        @if (Route::has('surat-keluar.create'))
+                            <a href="{{ route('surat-keluar.create') }}" class="quick-action-btn">
                                 <div class="qa-icon">
                                     <i class="bi bi-plus-circle-fill"></i>
                                 </div>
                                 <div>
                                     <div class="fw-bold small">
-                                        {{ $isMahasiswa ? 'Ajukan Surat Baru' : 'Kelola Surat Keluar' }}
+                                        {{ $isMahasiswa ? 'Ajukan Surat Baru' : 'Buat Surat Keluar' }}
                                     </div>
                                     <div class="text-muted" style="font-size: 12px;">
                                         {{ $isMahasiswa ? 'Buat permohonan surat resmi baru' : 'Buat dan terbitkan surat keluar' }}
@@ -416,7 +416,7 @@
 
     </div>
 
-    {{-- Script Chart.js untuk Grafik Statistik (Hanya dimuat untuk Non-Mahasiswa) --}}
+    {{-- Script Chart.js untuk Grafik Tren Per Bulan (Hanya dimuat untuk Non-Mahasiswa) --}}
     @if (!$isMahasiswa)
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
         <script>
@@ -427,27 +427,15 @@
                 new Chart(ctx, {
                     type: 'bar',
                     data: {
-                        labels: ['Surat Masuk', 'Surat Keluar', 'Arsip Digital'],
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
                         datasets: [{
-                            label: 'Jumlah Dokumen',
-                            data: [
-                                {{ (int) $jumlahSuratMasuk }},
-                                {{ (int) $jumlahSuratKeluar }},
-                                {{ (int) $jumlahArsip }}
-                            ],
-                            backgroundColor: [
-                                'rgba(67, 56, 202, 0.85)',
-                                'rgba(16, 185, 129, 0.85)',
-                                'rgba(245, 158, 11, 0.85)'
-                            ],
-                            borderColor: [
-                                'rgb(67, 56, 202)',
-                                'rgb(16, 185, 129)',
-                                'rgb(245, 158, 11)'
-                            ],
-                            borderWidth: 1.5,
-                            borderRadius: 10,
-                            barThickness: 54
+                            label: 'Jumlah Surat',
+                            data: @json($dataBulanan ?? array_fill(0, 12, 0)),
+                            backgroundColor: 'rgba(29, 78, 216, 0.85)',
+                            borderColor: 'rgb(29, 78, 216)',
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            maxBarThickness: 28
                         }]
                     },
                     options: {

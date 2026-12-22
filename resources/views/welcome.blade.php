@@ -356,7 +356,7 @@
 
                     @if (Route::has('register'))
                         <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-                            <a href="{{ route('register') }}"
+                            <a href="{{ url('/register') }}"
                                 class="btn btn-nav-register d-inline-flex align-items-center gap-2">
                                 <i class="bi bi-person-plus"></i>
                                 <span>Register</span>
@@ -632,7 +632,7 @@
                         <span>Masuk ke Sistem</span>
                     </a>
                     @if (Route::has('register'))
-                        <a href="{{ route('register') }}"
+                        <a href="{{ url('/register') }}"
                             class="btn btn-hero-outline d-inline-flex align-items-center gap-2">
                             <i class="bi bi-person-plus"></i>
                             <span>Daftar Akun</span>
