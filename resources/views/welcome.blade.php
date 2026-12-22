@@ -36,9 +36,14 @@
             color: #1e293b;
         }
 
+        /* JARAK AMAN SAAT MENU DIKLIK AGAR TIDAK TERTUTUP NAVBAR */
+        section[id] {
+            scroll-margin-top: 74px;
+        }
+
         /* NAVBAR MODERN */
         .navbar {
-            background: rgba(11, 37, 89, 0.92);
+            background: rgba(11, 37, 89, 0.94);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -53,16 +58,33 @@
         }
 
         .nav-link {
-            color: rgba(255, 255, 255, 0.85) !important;
+            position: relative;
+            color: rgba(255, 255, 255, 0.8) !important;
             font-weight: 500;
             font-size: 0.95rem;
             padding: 8px 16px !important;
-            transition: all 0.2s ease;
+            transition: all 0.25s ease;
         }
 
-        .nav-link:hover,
-        .nav-link.active {
+        .nav-link:hover {
             color: #ffffff !important;
+        }
+
+        /* PEMBEDA MENU AKTIF (WARNA BIRU TERANG + GARIS BAWAH) */
+        .nav-link.active {
+            color: #0dcaf0 !important;
+            font-weight: 700;
+        }
+
+        .nav-link.active::after {
+            content: "";
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            bottom: 0;
+            height: 3px;
+            background-color: #0dcaf0;
+            border-radius: 999px;
         }
 
         .btn-nav-login {
@@ -99,7 +121,7 @@
 
         /* HERO SECTION DENGAN GAMBAR KAMPUS TRANSPARAN */
         .hero {
-            min-height: 88vh;
+            min-height: calc(100vh - 74px);
             background:
                 linear-gradient(135deg,
                     rgba(11, 37, 89, 0.88) 0%,
@@ -109,6 +131,19 @@
             display: flex;
             align-items: center;
             position: relative;
+        }
+
+        /* AGAR TIAP BAGIAN TAMPIL 1 LAYAR PENUH DAN RAPI */
+       #tentang,
+        #fitur {
+            min-height: calc(100vh - 74px);
+            display: flex;
+            align-items: center;
+        }
+
+        #alur {
+            padding-top: 80px !important;
+            padding-bottom: 60px !important;
         }
 
         .hero-badge {
@@ -254,9 +289,9 @@
             box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
         }
 
-        .cta-section {
+        .cta-card {
             background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-main) 100%);
-            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         footer {
@@ -492,6 +527,7 @@
                     </div>
                 </div>
 
+                <!-- Persetujuan Surat -->
                 <div class="col-md-6 col-lg-3">
                     <div class="card feature-card p-4 text-center">
                         <div class="feature-icon">
@@ -556,7 +592,7 @@
 
                 <div class="col-md-3">
                     <div class="workflow-number mx-auto mb-3">3</div>
-                    <h5 class="fw-bold">Persetujuan </h5>
+                    <h5 class="fw-bold">Persetujuan</h5>
                     <p class="text-muted small lh-base">
                         Surat disetujui dengan nomor resmi atau diteruskan kepada pihak terkait.
                     </p>
@@ -577,19 +613,33 @@
 
 
     <!-- CTA -->
-    <section class="py-5 cta-section">
-        <div class="container text-center py-4">
-            <h2 class="fw-bold mb-3">
-                Kelola Persuratan dengan Lebih Mudah & Modern
-            </h2>
-            <p class="lead mb-4 mx-auto" style="max-width: 620px; color: rgba(255,255,255,0.9);">
-                Gunakan sistem manajemen persuratan PSDKU Pamekasan untuk mendukung pengelolaan administrasi kampus
-                secara digital.
-            </p>
-            <a href="{{ url('/login') }}" class="btn btn-hero-primary d-inline-flex align-items-center gap-2">
-                <i class="bi bi-box-arrow-in-right fs-5"></i>
-                <span>Login ke Sistem</span>
-            </a>
+    <section class="py-5 bg-white">
+        <div class="container py-2">
+            <div class="cta-card text-center text-white p-4 p-md-5 rounded-4 shadow-lg">
+                <span class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill mb-3 fw-semibold">
+                    Mulai Sekarang
+                </span>
+                <h2 class="fw-bold mb-3">
+                    Siap Menggunakan SIMANTAP?
+                </h2>
+                <p class="mb-4 mx-auto" style="max-width: 600px; color: rgba(255,255,255,0.88); line-height: 1.7;">
+                    Masuk ke akun Anda untuk mulai mengajukan surat keluar, memproses persetujuan,
+                    memantau surat masuk internal, serta mencetak dokumen resmi PDF di Polinema PSDKU Pamekasan.
+                </p>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="{{ url('/login') }}" class="btn btn-hero-primary d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-box-arrow-in-right fs-5"></i>
+                        <span>Masuk ke Sistem</span>
+                    </a>
+                    @if (Route::has('register'))
+                        <a href="{{ route('register') }}"
+                            class="btn btn-hero-outline d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-person-plus"></i>
+                            <span>Daftar Akun</span>
+                        </a>
+                    @endif
+                </div>
+            </div>
         </div>
     </section>
 
@@ -612,6 +662,44 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Script Penanda Menu Aktif Saat Diklik & Di-scroll -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const navLinks = document.querySelectorAll('.navbar .nav-link[href^="#"]');
+            const sections = document.querySelectorAll('section[id]');
+
+            function setActiveLink() {
+                let currentId = "beranda";
+
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 120;
+                    const sectionHeight = section.offsetHeight;
+                    if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                        currentId = section.getAttribute("id");
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove("active");
+                    if (link.getAttribute("href") === "#" + currentId) {
+                        link.classList.add("active");
+                    }
+                });
+            }
+
+            window.addEventListener("scroll", setActiveLink);
+
+            navLinks.forEach(link => {
+                link.addEventListener("click", function() {
+                    navLinks.forEach(l => l.classList.remove("active"));
+                    this.classList.add("active");
+                });
+            });
+
+            setActiveLink();
+        });
+    </script>
 
 </body>
 
